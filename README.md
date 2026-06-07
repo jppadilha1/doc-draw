@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Drawing Documenter
 
-## Getting Started
+Application where you upload a drawing/sketch and AI automatically generates the textual documentation in markdown.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Initial flow
+
+The original idea was full AWS, with IaC and CI/CD:
+
+```
+React (Vite) → EC2 + Nginx → API Gateway → Lambda → S3 + DynamoDB + Bedrock
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With Terraform provisioning everything (VPC, subnets, IGW, security groups, IAM, S3, DynamoDB, Lambdas, API Gateway, EC2) and GitHub Actions deploying frontend and Lambdas separately.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Simplified flow (V1 - Vercel hosting)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+For the POC, I simplified the path while keeping Bedrock and S3:
 
-## Learn More
+```
+Next.js (Vercel, SSR) → Lambda Function URL → S3 (upload) → Bedrock (Claude Haiku 4.5)
+                          ↑ CORS locked to Vercel domain
+                          ↑ API key validated server-side
+                          ↑ Role with least-privilege permissions
+```
 
-To learn more about Next.js, take a look at the following resources:
+The Next.js API Route calls the Function URL with `x-api-key` in the header. The Lambda validates the key, saves the image to S3 and invokes Claude Haiku 4.5 via Bedrock with a fixed technical documentation prompt. Returns structured markdown.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Applied security standards
 
-## Deploy on Vercel
+- Isolated **root** account + IAM **admin** user for daily operation
+- **MFA** active on both accounts
+- **CORS** on the Function URL restricted to the Vercel domain
+- Dedicated Lambda **IAM Role** with S3, Bedrock, and CloudWatch policies
+- **Server-side credentials** (API key stays in the Next.js API Route, never reaches the client)
+- **AWS Budgets** with alerts at 50%, 80%, 100%
+- **Free Tier Usage Alerts** active
+- **Cost Anomaly Detection** enabled
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### AWS account, security and guardrails
+
+**1.1 Create account on Free Plan**
+`aws.amazon.com` → Create an AWS Account → Free Plan. $100 upfront + $100 upon completing guided activities. Credit card required only for validation — on the Free Plan, the account is closed if credits run out, without turning into a bill.
+
+**1.2 Identity guardrails**
+- MFA on the root account (Authy)
+- IAM user `dev-admin` with `AdministratorAccess` and MFA
+- Access Keys for `dev-admin` for CLI use
+
+**1.3 Financial guardrails**
+- AWS Budgets: $5 monthly budget with alerts at 85% and 100%
+- Free Tier Usage Alerts: notifications when crossing 85% of any Always Free limit
+- Cost Anomaly Detection: ML detecting unusual spikes
+
+---
+
+## Final V1 stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js (Vercel) |
+| Intermediate API | Next.js API Route (server-side) |
+| Endpoint | AWS Lambda Function URL |
+| Storage | Amazon S3 |
+| AI | Amazon Bedrock (Claude Haiku 4.5 via cross-region inference profile) |
+| Lambda auth | Custom API key in `x-api-key` header |
+| Logs | CloudWatch |
+
+---
+
+## Next steps (full AWS in the future)
+
+- Migrate frontend to S3 + CloudFront
+- Replace Function URL with API Gateway with throttling and usage plan
+- Add DynamoDB for historical gallery
+- Cognito for multi-user authentication
+- IaC with Terraform and CI/CD via GitHub Actions
