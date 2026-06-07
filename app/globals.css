@@ -1,47 +1,103 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3f4f6;
-  --foreground: #111827;
+  --bg: #faf0d1;
+  --paper: #fffdf3;
+  --paper-line: #c7d2e3;
+  --paper-margin: #e2786e;
+  --paper-edge: #e7dcc0;
+  --ink: #211d18;
+  --ink-soft: #6f6555;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), Georgia, "Times New Roman", serif;
+}
+
+.font-display {
+  font-family: var(--font-display), "Comic Sans MS", cursive;
+}
+
+/* ---- Folha de caderno (área de upload) ---- */
+.sheet {
+  position: relative;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2rem - 1px),
+    var(--paper-line) calc(2rem - 1px),
+    var(--paper-line) 2rem
+  );
+  background-position: 0 0.6rem;
+  border: 1px solid var(--paper-edge);
+  border-radius: 1rem;
+  box-shadow: 0 14px 34px -16px rgba(90, 70, 30, 0.4),
+    0 2px 6px -2px rgba(90, 70, 30, 0.18);
+}
+
+/* ---- Folha do documento (resultado) ---- */
+.paper-card {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 1rem;
+  box-shadow: 0 16px 40px -16px rgba(90, 70, 30, 0.4),
+    0 2px 6px -2px rgba(90, 70, 30, 0.18);
+}
+
+/* Linha de margem vermelha das duas folhas */
+.sheet::before,
+.paper-card::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 2.75rem;
+  width: 2px;
+  background: var(--paper-margin);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.sheet.is-dragging {
+  outline: 2px dashed var(--paper-margin);
+  outline-offset: -8px;
 }
 
 /* ---- Documento renderizado a partir do markdown ---- */
 .markdown-body {
-  color: #1f2937;
-  background: #ffffff;
-  font-size: 15px;
-  line-height: 1.7;
+  color: #1f1b16;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.75;
   word-wrap: break-word;
 }
 .markdown-body > *:first-child {
   margin-top: 0;
 }
 .markdown-body h1 {
-  font-size: 1.8rem;
+  font-size: clamp(1.6rem, 4.5vw, 2rem);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
   margin: 0 0 1rem;
-  color: #111827;
+  color: var(--ink);
 }
 .markdown-body h2 {
-  font-size: 1.35rem;
+  font-size: clamp(1.25rem, 3.5vw, 1.45rem);
   font-weight: 700;
-  margin: 1.6rem 0 0.8rem;
+  margin: 1.8rem 0 0.8rem;
   padding-bottom: 0.3rem;
-  border-bottom: 1px solid #e5e7eb;
-  color: #111827;
+  border-bottom: 1px solid var(--paper-edge);
+  color: var(--ink);
 }
 .markdown-body h3 {
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-weight: 600;
-  margin: 1.2rem 0 0.6rem;
-  color: #1f2937;
+  margin: 1.2rem 0 0.5rem;
+  color: #2c2720;
 }
 .markdown-body p {
   margin: 0 0 1rem;
@@ -58,35 +114,36 @@ body {
   list-style: decimal;
 }
 .markdown-body li {
-  margin: 0.3rem 0;
+  margin: 0.35rem 0;
 }
 .markdown-body a {
-  color: #2563eb;
+  color: #1d4ed8;
   text-decoration: underline;
 }
 .markdown-body strong {
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 .markdown-body del {
-  color: #9ca3af;
+  color: #a59a86;
   text-decoration: line-through;
 }
 .markdown-body code {
-  background: #f3f4f6;
+  background: #f2e9cf;
   padding: 0.15em 0.4em;
   border-radius: 4px;
   font-size: 0.88em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #be123c;
+  color: #b23b2e;
 }
 .markdown-body pre {
-  background: #0f172a;
-  color: #e2e8f0;
+  background: #211d18;
+  color: #f3ead0;
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: auto;
   margin: 0 0 1rem;
+  border: 1px solid #38312a;
 }
 .markdown-body pre code {
   background: transparent;
@@ -95,29 +152,30 @@ body {
   font-size: 0.85rem;
 }
 .markdown-body blockquote {
-  border-left: 4px solid #d1d5db;
+  border-left: 4px solid var(--paper-margin);
   margin: 0 0 1rem;
   padding: 0.2rem 0 0.2rem 1rem;
-  color: #4b5563;
+  color: var(--ink-soft);
+  font-style: italic;
 }
 .markdown-body table {
   border-collapse: collapse;
   width: 100%;
   margin: 0 0 1rem;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 .markdown-body th,
 .markdown-body td {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--paper-edge);
   padding: 0.5rem 0.75rem;
   text-align: left;
 }
 .markdown-body th {
-  background: #f9fafb;
+  background: #f6eecf;
   font-weight: 600;
 }
 .markdown-body hr {
   border: 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--paper-edge);
   margin: 1.5rem 0;
 }
