@@ -17,7 +17,7 @@ With Terraform provisioning everything (VPC, subnets, IGW, security groups, IAM,
 ## Simplified flow (V1 - Vercel hosting)
 
 For the POC, I simplified the path while keeping Bedrock and S3:
-<img width="1191" height="572" alt="image" src="https://github.com/user-attachments/assets/6967c6be-655d-4996-82e6-be93e5ee71f5" />
+<img width="1175" height="549" alt="image" src="https://github.com/user-attachments/assets/a3d6300c-6076-426b-a76c-5762b8246147" />
 
 
 ```
